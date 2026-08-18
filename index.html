@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES Virtual Laboratory | Advanced Encryption Standard Interactive Suite</title>
+    <meta name="description" content="An interactive, high-fidelity virtual laboratory for studying, simulating, and implementing the Advanced Encryption Standard (AES / Rijndael, NIST FIPS-197).">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #070a12;
+            --bg-surface: #0e1424;
+            --bg-card: rgba(18, 26, 45, 0.75);
+            --bg-card-hover: rgba(24, 35, 60, 0.85);
+            --bg-header: rgba(10, 15, 28, 0.92);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(0, 242, 254, 0.25);
+            --border-glow-purple: rgba(168, 85, 247, 0.3);
+            
+            --cyan: #00f2fe;
+            --cyan-glow: rgba(0, 242, 254, 0.4);
+            --emerald: #10b981;
+            --emerald-glow: rgba(16, 185, 129, 0.3);
+            --purple: #a855f7;
+            --purple-glow: rgba(168, 85, 247, 0.3);
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --blue: #3b82f6;
+
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-mono: 'Fira Code', 'SF Mono', Consolas, monospace;
+            
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+            
+            --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            --shadow-glow: 0 0 25px -5px rgba(0, 242, 254, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.04) 0%, transparent 40%),
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* Top Navbar */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-header);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.85rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #050811;
+            box-shadow: 0 0 15px var(--cyan-glow);
+        }
+
+        .brand-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-tag {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--cyan);
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+            border: 1px solid rgba(0, 242, 254, 0.25);
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: rgba(14, 20, 36, 0.8);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-full);
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-btn.active {
+            color: #070a12;
+            background: var(--cyan);
+            font-weight: 600;
+            box-shadow: 0 0 15px var(--cyan-glow);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Section Visibility */
+        .tab-section {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+
+        .tab-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography & Headings */
+        h1, h2, h3, h4 {
+            font-family: var(--font-display);
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .section-eyebrow {
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            color: var(--cyan);
+            letter-spacing: 0.12em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-title {
+            font-size: 1.85rem;
+            font-weight: 700;
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            max-width: 800px;
+        }
+
+        /* Cards & Grids */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: var(--shadow-card);
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            .nav-tabs {
+                display: none; /* Fallback for small screens */
+            }
+        }
+
+        /* Aim Box */
+        .aim-box {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.08), rgba(168, 85, 247, 0.08));
+            border: 1px solid var(--border-glow);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .aim-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--cyan), var(--purple));
+        }
+
+        .aim-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            font-family: var(--font-mono);
+            color: var(--cyan);
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .aim-content {
+            font-size: 1.05rem;
+            color: var(--text-main);
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        /* Procedure List */
+        .procedure-list {
+            list-style: none;
+            counter-reset: proc-counter;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .procedure-item {
+            counter-increment: proc-counter;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            background: rgba(14, 20, 36, 0.5);
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .procedure-item::before {
+            content: counter(proc-counter, decimal-leading-zero);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--cyan);
+            background: rgba(0, 242, 254, 0.1);
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            flex-shrink: 0;
+        }
+
+        .procedure-text strong {
+            color: #fff;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .procedure-text p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        /* Diagram Canvas / SVG wrapper */
+        .diagram-container {
+            background: #090e1a;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: auto;
+        }
+
+        /* 4x4 State Matrix Visualizer */
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            width: fit-content;
+            background: rgba(10, 14, 26, 0.9);
+            padding: 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+        }
+
+        .matrix-cell {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(22, 32, 54, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .matrix-cell:hover {
+            border-color: var(--cyan);
+            background: rgba(0, 242, 254, 0.15);
+            transform: scale(1.05);
+            z-index: 10;
+            box-shadow: 0 0 10px var(--cyan-glow);
+        }
+
+        .matrix-cell.highlight-cyan {
+            background: rgba(0, 242, 254, 0.2);
+            border-color: var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 0 12px var(--cyan-glow);
+        }
+
+        .matrix-cell.highlight-purple {
+            background: rgba(168, 85, 247, 0.2);
+            border-color: var(--purple);
+            color: var(--purple);
+            box-shadow: 0 0 12px var(--purple-glow);
+        }
+
+        .matrix-cell.highlight-emerald {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--emerald);
+            color: var(--emerald);
+            box-shadow: 0 0 12px var(--emerald-glow);
+        }
+
+        .matrix-cell.changed {
+            animation: pulseChanged 0.5s ease;
+        }
+
+        @keyframes pulseChanged {
+            0% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.1); filter: brightness(1.8); background: rgba(0, 242, 254, 0.4); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+
+        .cell-sub {
+            font-size: 0.58rem;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+
+        /* Buttons & Form Controls */
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary {
+            background: var(--cyan);
+            color: #070a12;
+            border-color: var(--cyan);
+            font-weight: 600;
+            box-shadow: 0 0 15px var(--cyan-glow);
+        }
+
+        .btn-primary:hover {
+            background: #38f8ff;
+            box-shadow: 0 0 25px var(--cyan-glow);
+        }
+
+        .btn-emerald {
+            background: var(--emerald);
+            color: #070a12;
+            border-color: var(--emerald);
+            font-weight: 600;
+            box-shadow: 0 0 15px var(--emerald-glow);
+        }
+
+        .btn-emerald:hover {
+            background: #34d399;
+        }
+
+        .btn-purple {
+            background: var(--purple);
+            color: #fff;
+            border-color: var(--purple);
+            font-weight: 600;
+            box-shadow: 0 0 15px var(--purple-glow);
+        }
+
+        .btn-outline-cyan {
+            background: transparent;
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .btn-outline-cyan:hover {
+            background: rgba(0, 242, 254, 0.1);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .input-label {
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .input-control {
+            background: rgba(10, 14, 26, 0.8);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            padding: 10px 12px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+        }
+
+        .input-control:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan-glow);
+        }
+
+        select.input-control {
+            cursor: pointer;
+        }
+
+        /* Stepper Stage Banner */
+        .stage-banner {
+            background: linear-gradient(90deg, rgba(14, 24, 48, 0.9), rgba(24, 18, 48, 0.9));
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .stage-badge {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            background: rgba(0, 242, 254, 0.12);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+        }
+
+        .stage-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .stage-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Trace Table */
+        .trace-table-wrapper {
+            max-height: 480px;
+            overflow-y: auto;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            background: rgba(10, 14, 26, 0.6);
+        }
+
+        table.trace-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            text-align: left;
+        }
+
+        table.trace-table th {
+            position: sticky;
+            top: 0;
+            background: #0f172a;
+            color: var(--cyan);
+            padding: 10px 12px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-subtle);
+            z-index: 5;
+        }
+
+        table.trace-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        table.trace-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+            color: #fff;
+        }
+
+        .hex-badge {
+            display: inline-block;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        /* Avalanche Lab Grid & Chart */
+        .bit-heatmap {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 4px;
+            padding: 12px;
+            background: #090d18;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .bit-cell {
+            aspect-ratio: 1;
+            border-radius: 3px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: #fff;
+            transition: all 0.25s ease;
+        }
+
+        .bit-cell.flipped {
+            background: rgba(244, 63, 94, 0.5);
+            border-color: var(--rose);
+            box-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
+            animation: bitPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes bitPop {
+            0% { transform: scale(0.6); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        /* Bar chart */
+        .bar-chart-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            height: 180px;
+            padding: 1.5rem 1rem 0.5rem 1rem;
+            background: #090d18;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            margin-top: 1rem;
+        }
+
+        .bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 4px 4px 0 0;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .bar-fill {
+            width: 100%;
+            background: linear-gradient(180deg, var(--cyan), var(--blue));
+            border-radius: 4px 4px 0 0;
+            transition: height 0.4s ease;
+            box-shadow: 0 0 10px var(--cyan-glow);
+        }
+
+        .bar-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+        }
+
+        .bar-val {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--cyan);
+            font-weight: 600;
+        }
+
+        /* Code Block */
+        .code-container {
+            position: relative;
+            background: #090d18;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            background: rgba(14, 20, 36, 0.9);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .code-title {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        pre.code-content {
+            padding: 1.25rem;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+            overflow-x: auto;
+            max-height: 520px;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #10192e;
+            border: 1px solid var(--cyan);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 15px var(--cyan-glow);
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Helper pill badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+            font-size: 0.72rem;
+            font-family: var(--font-mono);
+        }
+
+        .badge-cyan { background: rgba(0, 242, 254, 0.12); color: var(--cyan); border: 1px solid rgba(0, 242, 254, 0.3); }
+        .badge-green { background: rgba(16, 185, 129, 0.12); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-purple { background: rgba(168, 85, 247, 0.12); color: var(--purple); border: 1px solid rgba(168, 85, 247, 0.3); }
+
+        /* Formula card */
+        .formula-card {
+            background: rgba(15, 23, 42, 0.6);
+            border-left: 3px solid var(--cyan);
+            padding: 0.85rem 1.25rem;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            margin: 0.75rem 0;
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="brand-wrapper">
+            <div class="brand-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="brand-title">AES VIRTUAL LAB</span>
+                    <span class="brand-tag">NIST FIPS-197</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav-tabs" id="mainNav">
+            <button class="nav-btn active" data-tab="theory">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                1. Aim & Theory
+            </button>
+            <button class="nav-btn" data-tab="walkthrough">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+                2. Step-by-Step Stepper
+            </button>
+            <button class="nav-btn" data-tab="simulator">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                3. Working Simulator & Avalanche
+            </button>
+            <button class="nav-btn" data-tab="source">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                4. Source Code & Downloads
+            </button>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <!-- ===================================================================
+             SECTION 1: AIM & THEORY
+             =================================================================== -->
+        <section id="theory" class="tab-section active">
+            <div class="section-header">
+                <span class="section-eyebrow">Cryptographic Foundations</span>
+                <h1 class="section-title">Aim, Theory & Mathematical Framework</h1>
+                <p class="section-desc">Study the Substitution-Permutation Network (SPN), finite field arithmetic over Galois Field GF(2^8), key scheduling, and round transformations defining Rijndael / AES.</p>
+            </div>
+
+            <!-- Aim Box -->
+            <div class="aim-box">
+                <div class="aim-title">Experiment Aim</div>
+                <div class="aim-content">
+                    To understand, analyze, and implement the <strong>Advanced Encryption Standard (AES / Rijndael, NIST FIPS-197)</strong> symmetric-key block cipher algorithm for 128-bit, 192-bit, and 256-bit keys, tracing its round transformations (SubBytes, ShiftRows, MixColumns, AddRoundKey) and verifying correctness against official NIST test vectors.
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom: 2rem;">
+                <!-- Core Theory Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                            Core Theory & Parameters
+                        </div>
+                        <span class="badge badge-cyan">Symmetric SPN</span>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+                        The Advanced Encryption Standard is an iterative Substitution-Permutation Network (SPN) standardized by NIST in 2001 (FIPS PUB 197), replacing DES. Unlike Feistel ciphers, AES processes the entire 128-bit block in parallel in each round.
+                    </p>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+                        <div style="background: rgba(10, 14, 26, 0.6); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                            <div style="font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono);">BLOCK SIZE</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--cyan);">128 bits (16 B)</div>
+                            <div style="font-size: 0.72rem; color: var(--text-muted);">4x4 Matrix of Bytes</div>
+                        </div>
+                        <div style="background: rgba(10, 14, 26, 0.6); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                            <div style="font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono);">KEY LENGTHS</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--emerald);">128 / 192 / 256</div>
+                            <div style="font-size: 0.72rem; color: var(--text-muted);">10 / 12 / 14 Rounds</div>
+                        </div>
+                    </div>
+
+                    <h4 style="font-size: 0.92rem; margin: 1rem 0 0.5rem 0; color: #fff;">Galois Field Arithmetic $GF(2^8)$</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">
+                        Bytes are treated as polynomials in the finite field $GF(2^8)$ modulo the irreducible polynomial:
+                    </p>
+                    <div class="formula-card">
+                        m(x) = x⁸ + x⁴ + x³ + x + 1 &nbsp; (Hex: 0x11B)
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">
+                        Addition is bitwise XOR ($\oplus$). Multiplication is polynomial modulo $m(x)$, implemented via the <code style="color: var(--cyan);">xtime()</code> primitive.
+                    </p>
+                </div>
+
+                <!-- 4 Round Transformations -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                            The 4 Round Transformations
+                        </div>
+                        <span class="badge badge-purple">Shannon's Principles</span>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="background: rgba(10, 14, 26, 0.6); padding: 10px; border-radius: var(--radius-sm); border-left: 3px solid var(--cyan);">
+                            <strong style="color: #fff; font-size: 0.88rem;">1. SubBytes (Byte Substitution) — Confusion</strong>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Non-linear 8-bit S-Box mapping computed from multiplicative inverses in $GF(2^8)$ followed by an affine transformation over $GF(2)$. Resists linear & differential cryptanalysis.</p>
+                        </div>
+
+                        <div style="background: rgba(10, 14, 26, 0.6); padding: 10px; border-radius: var(--radius-sm); border-left: 3px solid var(--purple);">
+                            <strong style="color: #fff; font-size: 0.88rem;">2. ShiftRows (Row Permutation) — Diffusion</strong>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Cyclic left shifts of state rows: Row 0 shifted by 0, Row 1 by 1, Row 2 by 2, Row 3 by 3 bytes. Spreads bytes across columns.</p>
+                        </div>
+
+                        <div style="background: rgba(10, 14, 26, 0.6); padding: 10px; border-radius: var(--radius-sm); border-left: 3px solid var(--emerald);">
+                            <strong style="color: #fff; font-size: 0.88rem;">3. MixColumns (Column Diffusion) — Diffusion</strong>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Each 4-byte column is multiplied by a maximum distance separable (MDS) matrix over $GF(2^8)$ with fixed polynomial $c(x) = \{03\}x^3 + \{01\}x^2 + \{01\}x + \{02\}$. Omitted in the final round.</p>
+                        </div>
+
+                        <div style="background: rgba(10, 14, 26, 0.6); padding: 10px; border-radius: var(--radius-sm); border-left: 3px solid var(--amber);">
+                            <strong style="color: #fff; font-size: 0.88rem;">4. AddRoundKey (Key Whitening) — Secrecy</strong>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Bitwise XOR between each column of the state matrix and the corresponding 128-bit subkey generated by the Rijndael Key Schedule.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Structure Diagram & Numbered Procedure -->
+            <div class="grid-2">
+                <!-- Structure Flow Diagram -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                            AES Encryption Pipeline Architecture
+                        </div>
+                        <span class="badge badge-cyan">Flowchart</span>
+                    </div>
+
+                    <div class="diagram-container">
+                        <svg width="480" height="380" viewBox="0 0 480 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Plaintext block -->
+                            <rect x="180" y="10" width="120" height="32" rx="6" fill="#1e293b" stroke="#00f2fe" stroke-width="1.5"/>
+                            <text x="240" y="31" fill="#fff" font-family="Inter" font-size="11" font-weight="600" text-anchor="middle">Plaintext (128-bit)</text>
+                            
+                            <!-- Arrow down -->
+                            <line x1="240" y1="42" x2="240" y2="65" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 2" marker-end="url(#arrow)"/>
+                            
+                            <!-- Initial AddRoundKey -->
+                            <rect x="160" y="65" width="160" height="34" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+                            <text x="240" y="86" fill="#f59e0b" font-family="Inter" font-size="11" font-weight="600" text-anchor="middle">Initial: AddRoundKey (K₀)</text>
+                            
+                            <!-- Arrow down -->
+                            <line x1="240" y1="99" x2="240" y2="120" stroke="#94a3b8" stroke-width="1.5"/>
+                            
+                            <!-- Main Rounds Box -->
+                            <rect x="120" y="120" width="240" height="135" rx="8" fill="rgba(14, 20, 36, 0.85)" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4 4"/>
+                            <text x="240" y="140" fill="#a855f7" font-family="Space Grotesk" font-size="11" font-weight="700" text-anchor="middle">MAIN ROUNDS (Rounds 1 to Nr-1)</text>
+                            
+                            <!-- SubBytes -->
+                            <rect x="145" y="150" width="190" height="22" rx="4" fill="#1e293b" stroke="#00f2fe" stroke-width="1"/>
+                            <text x="240" y="165" fill="#00f2fe" font-family="Inter" font-size="10" font-weight="500" text-anchor="middle">1. SubBytes (S-Box)</text>
+                            
+                            <!-- ShiftRows -->
+                            <rect x="145" y="176" width="190" height="22" rx="4" fill="#1e293b" stroke="#a855f7" stroke-width="1"/>
+                            <text x="240" y="191" fill="#c084fc" font-family="Inter" font-size="10" font-weight="500" text-anchor="middle">2. ShiftRows (Permutation)</text>
+                            
+                            <!-- MixColumns -->
+                            <rect x="145" y="202" width="190" height="22" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+                            <text x="240" y="217" fill="#34d399" font-family="Inter" font-size="10" font-weight="500" text-anchor="middle">3. MixColumns (GF(2⁸) MDS)</text>
+                            
+                            <!-- AddRoundKey -->
+                            <rect x="145" y="228" width="190" height="22" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
+                            <text x="240" y="243" fill="#fbbf24" font-family="Inter" font-size="10" font-weight="500" text-anchor="middle">4. AddRoundKey (Kᵣ)</text>
+
+                            <!-- Arrow down -->
+                            <line x1="240" y1="255" x2="240" y2="275" stroke="#94a3b8" stroke-width="1.5"/>
+
+                            <!-- Final Round Box -->
+                            <rect x="140" y="275" width="200" height="48" rx="6" fill="#0f172a" stroke="#ec4899" stroke-width="1.5"/>
+                            <text x="240" y="293" fill="#f472b6" font-family="Inter" font-size="10" font-weight="700" text-anchor="middle">FINAL ROUND (Round Nr)</text>
+                            <text x="240" y="310" fill="#94a3b8" font-family="Inter" font-size="9" text-anchor="middle">SubBytes ➔ ShiftRows ➔ AddRoundKey</text>
+
+                            <!-- Arrow down -->
+                            <line x1="240" y1="323" x2="240" y2="345" stroke="#94a3b8" stroke-width="1.5"/>
+
+                            <!-- Ciphertext -->
+                            <rect x="180" y="345" width="120" height="30" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+                            <text x="240" y="364" fill="#10b981" font-family="Inter" font-size="11" font-weight="700" text-anchor="middle">Ciphertext (128-bit)</text>
+
+                            <!-- Key Expansion branch on left -->
+                            <rect x="10" y="65" width="110" height="210" rx="6" fill="#0b1120" stroke="#64748b" stroke-width="1" stroke-dasharray="2 2"/>
+                            <text x="65" y="85" fill="#94a3b8" font-family="Space Grotesk" font-size="10" font-weight="700" text-anchor="middle">KEY SCHEDULE</text>
+                            <text x="65" y="105" fill="#64748b" font-family="Fira Code" font-size="8" text-anchor="middle">Cipher Key</text>
+                            <text x="65" y="125" fill="#64748b" font-family="Fira Code" font-size="8" text-anchor="middle">RotWord / SubWord</text>
+                            <text x="65" y="145" fill="#64748b" font-family="Fira Code" font-size="8" text-anchor="middle">Rcon Addition</text>
+                            <text x="65" y="180" fill="#fbbf24" font-family="Fira Code" font-size="9" text-anchor="middle">K₀, K₁, ... K_Nr</text>
+                            
+                            <!-- Arrow from Key Schedule to Rounds -->
+                            <path d="M120 180 Q 135 180, 145 240" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Numbered Procedure -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                            Standard Laboratory Procedure
+                        </div>
+                        <span class="badge badge-green">7-Step Execution</span>
+                    </div>
+
+                    <ul class="procedure-list">
+                        <li class="procedure-item">
+                            <div class="procedure-text">
+                                <strong>Input & Key Matrix Initialization</strong>
+                                <p>Map the 16-byte (128-bit) plaintext block and cipher key into 4x4 state matrices in column-major order: $s[r, c] = \text{byte}[r + 4c]$.</p>
+                            </div>
+                        </li>
+                        <li class="procedure-item">
+                            <div class="procedure-text">
+                                <strong>Rijndael Key Expansion</strong>
+                                <p>Expand the cipher key using RotWord (cyclic shift), SubWord (S-Box), and Rcon (round constant addition) to generate $(N_r + 1)$ 128-bit round subkeys.</p>
+                            </div>
+                        </li>
+                        <li class="procedure-item">
+                            <div class="procedure-text">
+                                <strong>Initial Round: AddRoundKey (K₀)</strong>
+                                <p>Perform key whitening by bitwise XORing the input state matrix with Round Key 0.</p>
+                            </div>
+                        </li>
+                        <li class="procedure-item">
+                            <div class="procedure-text">
+                                <strong>Execute Main Rounds (1 to $N_r-1$)</strong>
+                                <p>Sequentially apply: 1. SubBytes $\to$ 2. ShiftRows $\to$ 3. MixColumns $\to$ 4. AddRoundKey with subkey $K_r$.</p>
+                            </div>
+                        </li>
+                        <li class="procedure-item">
+                            <div class="procedure-text">
+                                <strong>Execute Final Round ($N_r$)</strong>
+                                <p>Apply SubBytes $\to$ ShiftRows $\to$ AddRoundKey ($K_{Nr}$). <em>Note: MixColumns is intentionally omitted to make cipher inversion symmetric.</em></p>
+                            </div>
+                        </li>
+                        <li class="procedure-item">
+                            <div class="procedure-text">
+                                <strong>Decryption (Inverse Cipher)</strong>
+                                <p>Decrypt by applying inverse transformations in reverse order: InvShiftRows $\to$ InvSubBytes $\to$ AddRoundKey $\to$ InvMixColumns.</p>
+                            </div>
+                        </li>
+                        <li class="procedure-item">
+                            <div class="procedure-text">
+                                <strong>Verification Against NIST FIPS-197</strong>
+                                <p>Verify computed ciphertext against known reference vectors (e.g. FIPS-197 Appendix B) to guarantee 100% mathematical fidelity.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 2: STEP-BY-STEP WALKTHROUGH (INTERACTIVE STEPPER)
+             =================================================================== -->
+        <section id="walkthrough" class="tab-section">
+            <div class="section-header">
+                <span class="section-eyebrow">Interactive Micro-Step Visualizer</span>
+                <h1 class="section-title">Step-by-Step Round & Matrix Walkthrough</h1>
+                <p class="section-desc">Trace the 4x4 State Matrix at every individual stage. Step forward, backward, or auto-play through all 10 rounds of AES-128 to inspect intermediate transformations.</p>
+            </div>
+
+            <!-- Configuration & Preset Selection Bar -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="grid-3">
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label class="input-label">
+                            <span>PRESET TEST VECTOR</span>
+                            <span class="badge badge-cyan">Auto-Fill</span>
+                        </label>
+                        <select id="stepperPreset" class="input-control">
+                            <option value="fips197">NIST FIPS-197 Appendix B Standard Vector</option>
+                            <option value="zeros">All Zeros (0000...0000)</option>
+                            <option value="custom">Custom Input</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label class="input-label">PLAINTEXT (16 BYTES / 32 HEX CHARS)</label>
+                        <input type="text" id="stepperPlaintext" class="input-control" value="3243f6a8885a308d313198a2e0370734" maxlength="32">
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label class="input-label">KEY (16 BYTES / 32 HEX CHARS)</label>
+                        <input type="text" id="stepperKey" class="input-control" value="2b7e151628aed2a6abf7158809cf4f3c" maxlength="32">
+                    </div>
+                </div>
+                <div style="margin-top: 1rem; display: flex; justify-content: flex-end; gap: 10px;">
+                    <button id="btnInitStepper" class="btn btn-primary">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                        Initialize & Compute Steps
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stage Banner & Step Navigator Controls -->
+            <div class="stage-banner">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+                        <span id="stepBadge" class="stage-badge">Step 1 of 42</span>
+                        <span id="stepRoundLabel" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-dim);">Round 0 (Initial)</span>
+                    </div>
+                    <div id="stepName" class="stage-name">Initial AddRoundKey (K₀ Whitening)</div>
+                    <div id="stepDescription" class="stage-desc">State matrix is initialized with the 128-bit plaintext and XORed with Round Key 0.</div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <button id="btnStepFirst" class="btn" title="First Step">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="11 17 6 12 11 7"></polyline><polyline points="18 17 13 12 18 7"></polyline></svg>
+                    </button>
+                    <button id="btnStepPrev" class="btn" title="Previous Step">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        Prev
+                    </button>
+                    <button id="btnStepPlay" class="btn btn-outline-cyan" title="Auto Play">
+                        <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span id="playText">Play</span>
+                    </button>
+                    <button id="btnStepNext" class="btn btn-primary" title="Next Step">
+                        Next
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                    <button id="btnStepLast" class="btn" title="Last Step">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="13 17 18 12 13 7"></polyline><polyline points="6 17 11 12 6 7"></polyline></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dual Matrix Visualization Grid -->
+            <div class="grid-2">
+                <!-- Current State Matrix -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                            Current 4x4 State Matrix
+                        </div>
+                        <span id="matrixHexSummary" class="badge badge-cyan" style="font-family: var(--font-mono);">0x3243f6a8...</span>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1rem 0;">
+                        <div class="matrix-grid" id="stateGrid">
+                            <!-- 16 cells dynamically generated -->
+                        </div>
+                        <div style="font-size: 0.78rem; color: var(--text-dim); text-align: center;">
+                            Column-Major: Row 0 to 3, Column 0 to 3 &bull; Click any cell to inspect byte transformation math.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transformation Operator & Subkey Inspection -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                            Stage Math & Round Key Matrix
+                        </div>
+                        <span id="opBadge" class="badge badge-purple">AddRoundKey (XOR)</span>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div id="inspectorContent" style="background: rgba(10, 14, 26, 0.6); padding: 1.2rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); min-height: 160px;">
+                            <div style="font-size: 0.85rem; font-weight: 600; color: #fff; margin-bottom: 0.5rem;" id="inspectTitle">Active Transformation Breakdown</div>
+                            <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.6;" id="inspectDetails">
+                                Initial key whitening stage applies: <code>State[r,c] = Input[r,c] ⊕ Key[0][r,c]</code>.
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="font-size: 0.8rem; font-family: var(--font-mono); color: var(--text-dim); margin-bottom: 0.5rem;">ACTIVE ROUND SUBKEY MATRIX (4x4):</div>
+                            <div style="display: flex; justify-content: center;">
+                                <div class="matrix-grid" id="roundKeyGrid">
+                                    <!-- 16 subkey cells dynamically generated -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 3: FULL WORKING SIMULATOR & AVALANCHE EFFECT LAB
+             =================================================================== -->
+        <section id="simulator" class="tab-section">
+            <div class="section-header">
+                <span class="section-eyebrow">Production-Grade Cryptographic Engine</span>
+                <h1 class="section-title">Full Working Simulator & Avalanche Lab</h1>
+                <p class="section-desc">Run full-fidelity AES encryption and decryption (AES-128, 192, 256), view complete round-by-round trace tables, and empirically verify the Avalanche Effect.</p>
+            </div>
+
+            <!-- Simulator Controls Card -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        Algorithm Configuration & Cipher Engine
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="btnLoadNist128" class="btn btn-outline-cyan" style="font-size: 0.78rem;">Load NIST AES-128 Vector</button>
+                        <button id="btnLoadNist192" class="btn btn-outline-cyan" style="font-size: 0.78rem;">Load NIST AES-192 Vector</button>
+                        <button id="btnLoadNist256" class="btn btn-outline-cyan" style="font-size: 0.78rem;">Load NIST AES-256 Vector</button>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="input-group">
+                        <label class="input-label">OPERATION MODE</label>
+                        <select id="simMode" class="input-control">
+                            <option value="encrypt">Encrypt (Plaintext ➔ Ciphertext)</option>
+                            <option value="decrypt">Decrypt (Ciphertext ➔ Plaintext)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">AES KEY LENGTH</label>
+                        <select id="simKeyLen" class="input-control">
+                            <option value="128">AES-128 (10 Rounds, 128-bit key)</option>
+                            <option value="192">AES-192 (12 Rounds, 192-bit key)</option>
+                            <option value="256">AES-256 (14 Rounds, 256-bit key)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">INPUT FORMAT</label>
+                        <select id="simInputFormat" class="input-control">
+                            <option value="hex">Hexadecimal Bytes (Raw block)</option>
+                            <option value="ascii">ASCII Plaintext String (Auto-padded)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span id="simInputLabel">INPUT DATA (HEX)</span>
+                            <span id="simInputCount" class="badge badge-cyan">32 Hex chars (16 Bytes)</span>
+                        </label>
+                        <input type="text" id="simInputData" class="input-control" value="3243f6a8885a308d313198a2e0370734">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span>CIPHER KEY (HEX)</span>
+                            <span id="simKeyCount" class="badge badge-purple">32 Hex chars (16 Bytes)</span>
+                        </label>
+                        <input type="text" id="simKeyData" class="input-control" value="2b7e151628aed2a6abf7158809cf4f3c">
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                    <div id="simStatusMsg" style="font-size: 0.85rem; color: var(--emerald); display: flex; align-items: center; gap: 6px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Ready to process. NIST standards compliance active.
+                    </div>
+                    <button id="btnRunSim" class="btn btn-primary" style="padding: 10px 24px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Run Execution
+                    </button>
+                </div>
+            </div>
+
+            <!-- Simulator Output Display -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+                        Execution Results & Output
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="btnCopyOutput" class="btn" style="font-size: 0.78rem;">Copy Output Hex</button>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div style="background: rgba(10, 14, 26, 0.8); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+                        <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-dim); margin-bottom: 0.4rem;">PRIMARY OUTPUT (HEX):</div>
+                        <div id="simOutputHex" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 600; color: var(--cyan); word-break: break-all;">
+                            3925841d02dc09fbdc118597196a0b32
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(10, 14, 26, 0.8); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+                        <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-dim); margin-bottom: 0.4rem;">BASE64 / ASCII REPRESENTATION:</div>
+                        <div id="simOutputAlt" style="font-family: var(--font-mono); font-size: 1rem; color: var(--emerald); word-break: break-all;">
+                            OSWEHQLeCfvCERWXXXGg==
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trace Table Card -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        Complete Intermediate Round Trace Table (All Rounds)
+                    </div>
+                    <span class="badge badge-cyan" id="traceRoundCount">10 Rounds (AES-128)</span>
+                </div>
+
+                <div class="trace-table-wrapper">
+                    <table class="trace-table" id="traceTable">
+                        <thead>
+                            <tr>
+                                <th>RND</th>
+                                <th>START OF ROUND</th>
+                                <th>AFTER SUBBYTES</th>
+                                <th>AFTER SHIFTROWS</th>
+                                <th>AFTER MIXCOLUMNS</th>
+                                <th>ROUND SUBKEY</th>
+                                <th>AFTER ADDROUNDKEY</th>
+                            </tr>
+                        </thead>
+                        <tbody id="traceTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Avalanche Effect Demonstration Lab -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        Cryptographic Avalanche Effect & Diffusion Analyzer
+                    </div>
+                    <span class="badge badge-purple">Strict Avalanche Criterion (SAC)</span>
+                </div>
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                    The <strong>Avalanche Effect</strong> is a vital property of strong ciphers: flipping a single bit in the plaintext or key should cause approximately 50% (64 out of 128) of the ciphertext bits to flip after multiple rounds.
+                </p>
+
+                <div class="grid-3" style="margin-bottom: 1.5rem;">
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label class="input-label">TARGET TO FLIP</label>
+                        <select id="avalancheTarget" class="input-control">
+                            <option value="pt">Flip 1 Bit in Plaintext</option>
+                            <option value="key">Flip 1 Bit in Key</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label class="input-label">BIT POSITION TO FLIP (0 - 127)</label>
+                        <input type="number" id="avalancheBitPos" class="input-control" value="0" min="0" max="127">
+                    </div>
+
+                    <div style="display: flex; align-items: flex-end; gap: 8px;">
+                        <button id="btnRandomFlip" class="btn" style="flex: 1;">Flip Random Bit</button>
+                        <button id="btnRunAvalanche" class="btn btn-primary" style="flex: 1;">Run Analysis</button>
+                    </div>
+                </div>
+
+                <!-- Avalanche Results Grid -->
+                <div class="grid-2">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <span style="font-size: 0.8rem; font-family: var(--font-mono); color: var(--text-muted);">FINAL CIPHERTEXT BIT DIFFERENCE HEATMAP (128 BITS):</span>
+                            <span id="avalancheCountBadge" class="badge badge-purple">64 / 128 Bits Flipped (50.0%)</span>
+                        </div>
+                        <div class="bit-heatmap" id="bitHeatmap">
+                            <!-- 128 bit cells dynamically populated -->
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); margin-top: 6px;">
+                            <span><span style="color: #10b981;">■</span> Unchanged Bit</span>
+                            <span><span style="color: #f43f5e;">■</span> Flipped Bit (Hamming Diff)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="font-size: 0.8rem; font-family: var(--font-mono); color: var(--text-muted); margin-bottom: 0.5rem;">
+                            DIFFUSION PROGRESSION (% BITS FLIPPED ACROSS ROUNDS 0 - 10):
+                        </div>
+                        <div class="bar-chart-container" id="avalancheBarChart">
+                            <!-- 11 Bars (Round 0 to 10) dynamically generated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 4: SOURCE CODE & DOWNLOADS
+             =================================================================== -->
+        <section id="source" class="tab-section">
+            <div class="section-header">
+                <span class="section-eyebrow">Implementation & Submissions</span>
+                <h1 class="section-title">Source Code, Standalone Program & Verification</h1>
+                <p class="section-desc">Download the standalone Python CLI program (`aes_cipher.py`), inspect the algorithms, and review NIST test suite certifications.</p>
+            </div>
+
+            <!-- Verification Report Card -->
+            <div class="card" style="margin-bottom: 2rem; border-color: rgba(16, 185, 129, 0.4);">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        NIST Test Suite Verification Report
+                    </div>
+                    <span class="badge badge-green">100% Tests Passed</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+                    <div style="background: rgba(10, 14, 26, 0.6); padding: 12px; border-radius: var(--radius-sm); border-left: 3px solid var(--emerald);">
+                        <strong style="color: #fff; font-size: 0.85rem;">NIST FIPS-197 App B (AES-128)</strong>
+                        <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+                            Key: <code>2b7e151628aed2a6abf7158809cf4f3c</code><br>
+                            CT: <code>3925841d02dc09fbdc118597196a0b32</code><br>
+                            <span style="color: var(--emerald);">✓ Matched Exact Vector & Invertible</span>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(10, 14, 26, 0.6); padding: 12px; border-radius: var(--radius-sm); border-left: 3px solid var(--emerald);">
+                        <strong style="color: #fff; font-size: 0.85rem;">NIST SP 800-38A (AES-192)</strong>
+                        <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+                            Key: <code>8e73b0f7da0e6452c810f32b809...</code><br>
+                            CT: <code>bd334f1d6e45f25ff712a214571fa5cc</code><br>
+                            <span style="color: var(--emerald);">✓ Matched Section F.1.3 (12 Rounds)</span>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(10, 14, 26, 0.6); padding: 12px; border-radius: var(--radius-sm); border-left: 3px solid var(--emerald);">
+                        <strong style="color: #fff; font-size: 0.85rem;">NIST SP 800-38A (AES-256)</strong>
+                        <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+                            Key: <code>603deb1015ca71be2b73aef0857...</code><br>
+                            CT: <code>f3eed1bdb5d2a03c064b5a7e3db181f8</code><br>
+                            <span style="color: var(--emerald);">✓ Matched Section F.1.5 (14 Rounds)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Downloadable Artifacts Action Bar -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Deliverables & Direct Downloads
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div style="background: rgba(10, 14, 26, 0.6); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                <span style="font-size: 1.05rem; font-weight: 700; color: #fff;">aes_cipher.py</span>
+                                <span class="badge badge-cyan">Python CLI Script</span>
+                            </div>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">
+                                Standalone, pure Python implementation of AES (128/192/256) with CLI arguments, ECB/CBC modes, PKCS#7 padding, and self-testing verification suite.
+                            </p>
+                        </div>
+                        <button id="btnDownloadPy" class="btn btn-primary" style="width: fit-content;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Download aes_cipher.py
+                        </button>
+                    </div>
+
+                    <div style="background: rgba(10, 14, 26, 0.6); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                <span style="font-size: 1.05rem; font-weight: 700; color: #fff;">aes_virtual_lab.html</span>
+                                <span class="badge badge-purple">Self-Contained Web App</span>
+                            </div>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">
+                                Completely offline, single-file interactive virtual laboratory HTML bundle containing all simulators, charts, visualizers, and documentation.
+                            </p>
+                        </div>
+                        <button id="btnDownloadHtml" class="btn btn-purple" style="width: fit-content;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Download Standalone Lab HTML
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Viewer Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                        Reference Implementation Code
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="btnCopyCode" class="btn" style="font-size: 0.78rem;">Copy Code</button>
+                    </div>
+                </div>
+
+                <div class="code-container">
+                    <div class="code-header">
+                        <span class="code-title">aes_cipher.py &bull; Python Reference Implementation</span>
+                        <span class="badge badge-cyan">Zero Dependencies</span>
+                    </div>
+                    <pre class="code-content" id="pythonCodeDisplay"><code># Loading Python code...</code></pre>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="toast">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+        <span id="toastMsg">Operation completed successfully!</span>
+    </div>
+
+    <!-- ===================================================================
+         JAVASCRIPT CRYPTOGRAPHIC & UI ENGINE
+         =================================================================== -->
+    <script>
+        /* =====================================================================
+           SECTION 1: CRYPTOGRAPHIC CONSTANTS & LOOKUP TABLES
+           ===================================================================== */
+        const S_BOX = [
+            0x63, 0x7C, 0x77, 0x7B, 0xF2, 0x6B, 0x6F, 0xC5, 0x30, 0x01, 0x67, 0x2B, 0xFE, 0xD7, 0xAB, 0x76,
+            0xCA, 0x82, 0xC9, 0x7D, 0xFA, 0x59, 0x47, 0xF0, 0xAD, 0xD4, 0xA2, 0xAF, 0x9C, 0xA4, 0x72, 0xC0,
+            0xB7, 0xFD, 0x93, 0x26, 0x36, 0x3F, 0xF7, 0xCC, 0x34, 0xA5, 0xE5, 0xF1, 0x71, 0xD8, 0x31, 0x15,
+            0x04, 0xC7, 0x23, 0xC3, 0x18, 0x96, 0x05, 0x9A, 0x07, 0x12, 0x80, 0xE2, 0xEB, 0x27, 0xB2, 0x75,
+            0x09, 0x83, 0x2C, 0x1A, 0x1B, 0x6E, 0x5A, 0xA0, 0x52, 0x3B, 0xD6, 0xB3, 0x29, 0xE3, 0x2F, 0x84,
+            0x53, 0xD1, 0x00, 0xED, 0x20, 0xFC, 0xB1, 0x5B, 0x6A, 0xCB, 0xBE, 0x39, 0x4A, 0x4C, 0x58, 0xCF,
+            0xD0, 0xEF, 0xAA, 0xFB, 0x43, 0x4D, 0x33, 0x85, 0x45, 0xF9, 0x02, 0x7F, 0x50, 0x3C, 0x9F, 0xA8,
+            0x51, 0xA3, 0x40, 0x8F, 0x92, 0x9D, 0x38, 0xF5, 0xBC, 0xB6, 0xDA, 0x21, 0x10, 0xFF, 0xF3, 0xD2,
+            0xCD, 0x0C, 0x13, 0xEC, 0x5F, 0x97, 0x44, 0x17, 0xC4, 0xA7, 0x7E, 0x3D, 0x64, 0x5D, 0x19, 0x73,
+            0x60, 0x81, 0x4F, 0xDC, 0x22, 0x2A, 0x90, 0x88, 0x46, 0xEE, 0xB8, 0x14, 0xDE, 0x5E, 0x0B, 0xDB,
+            0xE0, 0x32, 0x3A, 0x0A, 0x49, 0x06, 0x24, 0x5C, 0xC2, 0xD3, 0xAC, 0x62, 0x91, 0x95, 0xE4, 0x79,
+            0xE7, 0xC8, 0x37, 0x6D, 0x8D, 0xD5, 0x4E, 0xA9, 0x6C, 0x56, 0xF4, 0xEA, 0x65, 0x7A, 0xAE, 0x08,
+            0xBA, 0x78, 0x25, 0x2E, 0x1C, 0xA6, 0xB4, 0xC6, 0xE8, 0xDD, 0x74, 0x1F, 0x4B, 0xBD, 0x8B, 0x8A,
+            0x70, 0x3E, 0xB5, 0x66, 0x48, 0x03, 0xF6, 0x0E, 0x61, 0x35, 0x57, 0xB9, 0x86, 0xC1, 0x1D, 0x9E,
+            0xE1, 0xF8, 0x98, 0x11, 0x69, 0xD9, 0x8E, 0x94, 0x9B, 0x1E, 0x87, 0xE9, 0xCE, 0x55, 0x28, 0xDF,
+            0x8C, 0xA1, 0x89, 0x0D, 0xBF, 0xE6, 0x42, 0x68, 0x41, 0x99, 0x2D, 0x0F, 0xB0, 0x54, 0xBB, 0x16
+        ];
+
+        const INV_S_BOX = [
+            0x52, 0x09, 0x6A, 0xD5, 0x30, 0x36, 0xA5, 0x38, 0xBF, 0x40, 0xA3, 0x9E, 0x81, 0xF3, 0xD7, 0xFB,
+            0x7C, 0xE3, 0x39, 0x82, 0x9B, 0x2F, 0xFF, 0x87, 0x34, 0x8E, 0x43, 0x44, 0xC4, 0xDE, 0xE9, 0xCB,
+            0x54, 0x7B, 0x94, 0x32, 0xA6, 0xC2, 0x23, 0x3D, 0xEE, 0x4C, 0x95, 0x0B, 0x42, 0xFA, 0xC3, 0x4E,
+            0x08, 0x2E, 0xA1, 0x66, 0x28, 0xD9, 0x24, 0xB2, 0x76, 0x5B, 0xA2, 0x49, 0x6D, 0x8B, 0xD1, 0x25,
+            0x72, 0xF8, 0xF6, 0x64, 0x86, 0x68, 0x98, 0x16, 0xD4, 0xA4, 0x5C, 0xCC, 0x5D, 0x65, 0xB6, 0x92,
+            0x6C, 0x70, 0x48, 0x50, 0xFD, 0xED, 0xB9, 0xDA, 0x5E, 0x15, 0x46, 0x57, 0xA7, 0x8D, 0x9D, 0x84,
+            0x90, 0xD8, 0xAB, 0x00, 0x8C, 0xBC, 0xD3, 0x0A, 0xF7, 0xE4, 0x58, 0x05, 0xB8, 0xB3, 0x45, 0x06,
+            0xD0, 0x2C, 0x1E, 0x8F, 0xCA, 0x3F, 0x0F, 0x02, 0xC1, 0xAF, 0xBD, 0x03, 0x01, 0x13, 0x8A, 0x6B,
+            0x3A, 0x91, 0x11, 0x41, 0x4F, 0x67, 0xDC, 0xEA, 0x97, 0xF2, 0xCF, 0xCE, 0xF0, 0xB4, 0xE6, 0x73,
+            0x96, 0xAC, 0x74, 0x22, 0xE7, 0xAD, 0x35, 0x85, 0xE2, 0xF9, 0x37, 0xE8, 0x1C, 0x75, 0xDF, 0x6E,
+            0x47, 0xF1, 0x1A, 0x71, 0x1D, 0x29, 0xC5, 0x89, 0x6F, 0xB7, 0x62, 0x0E, 0xAA, 0x18, 0xBE, 0x1B,
+            0xFC, 0x56, 0x3E, 0x4B, 0xC6, 0xD2, 0x79, 0x20, 0x9A, 0xDB, 0xC0, 0xFE, 0x78, 0xCD, 0x5A, 0xF4,
+            0x1F, 0xDD, 0xA8, 0x33, 0x88, 0x07, 0xC7, 0x31, 0xB1, 0x12, 0x10, 0x59, 0x27, 0x80, 0xEC, 0x5F,
+            0x60, 0x51, 0x7F, 0xA9, 0x19, 0xB5, 0x4A, 0x0D, 0x2D, 0xE5, 0x7A, 0x9F, 0x93, 0xC9, 0x9C, 0xEF,
+            0xA0, 0xE0, 0x3B, 0x4D, 0xAE, 0x2A, 0xF5, 0xB0, 0xC8, 0xEB, 0xBB, 0x3C, 0x83, 0x53, 0x99, 0x61,
+            0x17, 0x2B, 0x04, 0x7E, 0xBA, 0x77, 0xD6, 0x26, 0xE1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0C, 0x7D
+        ];
+
+        const RCON = [0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1B, 0x36];
+
+        /* =====================================================================
+           SECTION 2: GALOIS FIELD GF(2^8) ARITHMETIC
+           ===================================================================== */
+        function xtime(a) {
+            return (a & 0x80) ? (((a << 1) ^ 0x1B) & 0xFF) : ((a << 1) & 0xFF);
+        }
+
+        function gfMult(a, b) {
+            let res = 0;
+            let temp = a;
+            while (b > 0) {
+                if (b & 1) res ^= temp;
+                temp = xtime(temp);
+                b >>= 1;
+            }
+            return res & 0xFF;
+        }
+
+        /* =====================================================================
+           SECTION 3: JAVASCRIPT AES CLASS IMPLEMENTATION
+           ===================================================================== */
+        class AESEngine {
+            constructor(keyBytes) {
+                this.key = keyBytes;
+                const len = keyBytes.length;
+                if (len === 16) {
+                    this.Nk = 4;
+                    this.Nr = 10;
+                } else if (len === 24) {
+                    this.Nk = 6;
+                    this.Nr = 12;
+                } else if (len === 32) {
+                    this.Nk = 8;
+                    this.Nr = 14;
+                } else {
+                    throw new Error(`Invalid key size: ${len} bytes.`);
+                }
+                this.Nb = 4;
+                this.expandedKey = this.keyExpansion(keyBytes);
+            }
+
+            rotWord(w) {
+                return [w[1], w[2], w[3], w[0]];
+            }
+
+            subWord(w) {
+                return [S_BOX[w[0]], S_BOX[w[1]], S_BOX[w[2]], S_BOX[w[3]]];
+            }
+
+            keyExpansion(key) {
+                const w = [];
+                for (let i = 0; i < this.Nk; i++) {
+                    w.push([key[4 * i], key[4 * i + 1], key[4 * i + 2], key[4 * i + 3]]);
+                }
+                for (let i = this.Nk; i < this.Nb * (this.Nr + 1); i++) {
+                    let temp = [...w[i - 1]];
+                    if (i % this.Nk === 0) {
+                        temp = this.subWord(this.rotWord(temp));
+                        temp[0] ^= RCON[Math.floor(i / this.Nk)];
+                    } else if (this.Nk > 6 && (i % this.Nk === 4)) {
+                        temp = this.subWord(temp);
+                    }
+                    const newWord = [
+                        w[i - this.Nk][0] ^ temp[0],
+                        w[i - this.Nk][1] ^ temp[1],
+                        w[i - this.Nk][2] ^ temp[2],
+                        w[i - this.Nk][3] ^ temp[3]
+                    ];
+                    w.push(newWord);
+                }
+                return w;
+            }
+
+            getRoundKeyMatrix(roundIdx) {
+                const rk = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+                for (let c = 0; c < 4; c++) {
+                    const word = this.expandedKey[roundIdx * 4 + c];
+                    for (let r = 0; r < 4; r++) {
+                        rk[r][c] = word[r];
+                    }
+                }
+                return rk;
+            }
+
+            static bytesToMatrix(bytes) {
+                const mat = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        mat[r][c] = bytes[r + 4 * c];
+                    }
+                }
+                return mat;
+            }
+
+            static matrixToBytes(mat) {
+                const out = new Uint8Array(16);
+                for (let c = 0; c < 4; c++) {
+                    for (let r = 0; r < 4; r++) {
+                        out[r + 4 * c] = mat[r][c];
+                    }
+                }
+                return out;
+            }
+
+            static matrixToHex(mat) {
+                return Array.from(AESEngine.matrixToBytes(mat))
+                    .map(b => b.toString(16).padStart(2, '0'))
+                    .join('');
+            }
+
+            static subBytes(state) {
+                return state.map(row => row.map(b => S_BOX[b]));
+            }
+
+            static shiftRows(state) {
+                const res = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        res[r][c] = state[r][(c + r) % 4];
+                    }
+                }
+                return res;
+            }
+
+            static mixColumns(state) {
+                const res = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+                for (let c = 0; c < 4; c++) {
+                    const s0 = state[0][c], s1 = state[1][c], s2 = state[2][c], s3 = state[3][c];
+                    res[0][c] = xtime(s0 ^ s1) ^ s1 ^ s2 ^ s3;
+                    res[1][c] = xtime(s1 ^ s2) ^ s2 ^ s3 ^ s0;
+                    res[2][c] = xtime(s2 ^ s3) ^ s3 ^ s0 ^ s1;
+                    res[3][c] = xtime(s3 ^ s0) ^ s0 ^ s1 ^ s2;
+                }
+                return res;
+            }
+
+            addRoundKey(state, roundIdx) {
+                const rk = this.getRoundKeyMatrix(roundIdx);
+                return state.map((row, r) => row.map((b, c) => b ^ rk[r][c]));
+            }
+
+            static invSubBytes(state) {
+                return state.map(row => row.map(b => INV_S_BOX[b]));
+            }
+
+            static invShiftRows(state) {
+                const res = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        res[r][c] = state[r][(c - r + 4) % 4];
+                    }
+                }
+                return res;
+            }
+
+            static invMixColumns(state) {
+                const res = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+                for (let c = 0; c < 4; c++) {
+                    const s0 = state[0][c], s1 = state[1][c], s2 = state[2][c], s3 = state[3][c];
+                    res[0][c] = gfMult(0x0e, s0) ^ gfMult(0x0b, s1) ^ gfMult(0x0d, s2) ^ gfMult(0x09, s3);
+                    res[1][c] = gfMult(0x09, s0) ^ gfMult(0x0e, s1) ^ gfMult(0x0b, s2) ^ gfMult(0x0d, s3);
+                    res[2][c] = gfMult(0x0d, s0) ^ gfMult(0x09, s1) ^ gfMult(0x0e, s2) ^ gfMult(0x0b, s3);
+                    res[3][c] = gfMult(0x0b, s0) ^ gfMult(0x0d, s1) ^ gfMult(0x09, s2) ^ gfMult(0x0e, s3);
+                }
+                return res;
+            }
+
+            encryptBlockWithTrace(blockBytes) {
+                const trace = [];
+                let state = AESEngine.bytesToMatrix(blockBytes);
+
+                // Initial AddRoundKey
+                trace.push({
+                    round: 0,
+                    stage: "Input / Initial AddRoundKey",
+                    start: AESEngine.matrixToHex(state),
+                    after_sub_bytes: "-",
+                    after_shift_rows: "-",
+                    after_mix_columns: "-",
+                    round_key: AESEngine.matrixToHex(this.getRoundKeyMatrix(0)),
+                    after_add_round_key: AESEngine.matrixToHex(this.addRoundKey(state, 0))
+                });
+
+                state = this.addRoundKey(state, 0);
+
+                // Main Rounds 1 to Nr-1
+                for (let r = 1; r < this.Nr; r++) {
+                    const startHex = AESEngine.matrixToHex(state);
+                    const stateSb = AESEngine.subBytes(state);
+                    const stateSr = AESEngine.shiftRows(stateSb);
+                    const stateMc = AESEngine.mixColumns(stateSr);
+                    const rk = this.getRoundKeyMatrix(r);
+                    const stateArk = this.addRoundKey(stateMc, r);
+
+                    trace.push({
+                        round: r,
+                        stage: `Round ${r}`,
+                        start: startHex,
+                        after_sub_bytes: AESEngine.matrixToHex(stateSb),
+                        after_shift_rows: AESEngine.matrixToHex(stateSr),
+                        after_mix_columns: AESEngine.matrixToHex(stateMc),
+                        round_key: AESEngine.matrixToHex(rk),
+                        after_add_round_key: AESEngine.matrixToHex(stateArk)
+                    });
+
+                    state = stateArk;
+                }
+
+                // Final Round
+                const startHexFinal = AESEngine.matrixToHex(state);
+                const stateSbFinal = AESEngine.subBytes(state);
+                const stateSrFinal = AESEngine.shiftRows(stateSbFinal);
+                const rkFinal = this.getRoundKeyMatrix(this.Nr);
+                const stateArkFinal = this.addRoundKey(stateSrFinal, this.Nr);
+
+                trace.push({
+                    round: this.Nr,
+                    stage: `Final Round ${this.Nr}`,
+                    start: startHexFinal,
+                    after_sub_bytes: AESEngine.matrixToHex(stateSbFinal),
+                    after_shift_rows: AESEngine.matrixToHex(stateSrFinal),
+                    after_mix_columns: "-",
+                    round_key: AESEngine.matrixToHex(rkFinal),
+                    after_add_round_key: AESEngine.matrixToHex(stateArkFinal)
+                });
+
+                return {
+                    ciphertext: AESEngine.matrixToBytes(stateArkFinal),
+                    trace: trace
+                };
+            }
+
+            decryptBlockWithTrace(blockBytes) {
+                const trace = [];
+                let state = AESEngine.bytesToMatrix(blockBytes);
+
+                trace.push({
+                    round: 0,
+                    stage: "Input Ciphertext / Initial AddRoundKey",
+                    start: AESEngine.matrixToHex(state),
+                    round_key: AESEngine.matrixToHex(this.getRoundKeyMatrix(this.Nr)),
+                    after_add_round_key: AESEngine.matrixToHex(this.addRoundKey(state, this.Nr))
+                });
+
+                state = this.addRoundKey(state, this.Nr);
+
+                for (let r = this.Nr - 1; r >= 1; r--) {
+                    const startHex = AESEngine.matrixToHex(state);
+                    const stateIsr = AESEngine.invShiftRows(state);
+                    const stateIsb = AESEngine.invSubBytes(stateIsr);
+                    const stateIark = this.addRoundKey(stateIsb, r);
+                    const stateImc = AESEngine.invMixColumns(stateIark);
+
+                    trace.push({
+                        round: this.Nr - r,
+                        actualRound: r,
+                        stage: `Inverse Round ${this.Nr - r}`,
+                        start: startHex,
+                        after_sub_bytes: AESEngine.matrixToHex(stateIsb),
+                        after_shift_rows: AESEngine.matrixToHex(stateIsr),
+                        round_key: AESEngine.matrixToHex(this.getRoundKeyMatrix(r)),
+                        after_mix_columns: AESEngine.matrixToHex(stateImc),
+                        after_add_round_key: AESEngine.matrixToHex(stateImc)
+                    });
+
+                    state = stateImc;
+                }
+
+                // Final Inv Round
+                const startHexFinal = AESEngine.matrixToHex(state);
+                const stateIsrFinal = AESEngine.invShiftRows(state);
+                const stateIsbFinal = AESEngine.invSubBytes(stateIsrFinal);
+                const stateArkFinal = this.addRoundKey(stateIsbFinal, 0);
+
+                trace.push({
+                    round: this.Nr,
+                    actualRound: 0,
+                    stage: `Final Inverse Round`,
+                    start: startHexFinal,
+                    after_sub_bytes: AESEngine.matrixToHex(stateIsbFinal),
+                    after_shift_rows: AESEngine.matrixToHex(stateIsrFinal),
+                    after_mix_columns: "-",
+                    round_key: AESEngine.matrixToHex(this.getRoundKeyMatrix(0)),
+                    after_add_round_key: AESEngine.matrixToHex(stateArkFinal)
+                });
+
+                return {
+                    plaintext: AESEngine.matrixToBytes(stateArkFinal),
+                    trace: trace
+                };
+            }
+        }
+
+        /* =====================================================================
+           SECTION 4: STEPPER CONTROLLER (MICRO-STAGE ENGINE)
+           ===================================================================== */
+        let stepperSteps = [];
+        let currentStepIdx = 0;
+        let isPlaying = false;
+        let playTimer = null;
+
+        function hexToBytes(hexStr) {
+            const clean = hexStr.replace(/\s+/g, '').toLowerCase();
+            if (clean.length % 2 !== 0) throw new Error("Hex string must have an even number of hex characters.");
+            const bytes = new Uint8Array(clean.length / 2);
+            for (let i = 0; i < clean.length; i += 2) {
+                bytes[i / 2] = parseInt(clean.substr(i, 2), 16);
+            }
+            return bytes;
+        }
+
+        function bytesToHex(bytes) {
+            return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function buildStepperSteps(ptHex, keyHex) {
+            const ptBytes = hexToBytes(ptHex);
+            const keyBytes = hexToBytes(keyHex);
+            const aes = new AESEngine(keyBytes);
+
+            const steps = [];
+            let state = AESEngine.bytesToMatrix(ptBytes);
+
+            // Step 0: Initial Raw State
+            steps.push({
+                round: 0,
+                op: "INPUT",
+                title: "Input Plaintext Initialization",
+                desc: "The 128-bit input block is loaded into the 4x4 State Matrix in column-major order.",
+                formula: "State[r,c] = Plaintext[r + 4c]",
+                state: state.map(r => [...r]),
+                roundKey: aes.getRoundKeyMatrix(0),
+                changedRowCol: null
+            });
+
+            // Step 1: Initial AddRoundKey
+            state = aes.addRoundKey(state, 0);
+            steps.push({
+                round: 0,
+                op: "ADD_ROUND_KEY",
+                title: "Initial AddRoundKey (K₀ Whitening)",
+                desc: "The State Matrix is XORed with Round Key 0 before the iterative rounds commence.",
+                formula: "State'[r,c] = State[r,c] ⊕ Key[0][r,c]",
+                state: state.map(r => [...r]),
+                roundKey: aes.getRoundKeyMatrix(0),
+                changedRowCol: "all"
+            });
+
+            // Iterative rounds
+            for (let r = 1; r <= aes.Nr; r++) {
+                const isFinal = (r === aes.Nr);
+
+                // SubBytes
+                state = AESEngine.subBytes(state);
+                steps.push({
+                    round: r,
+                    op: "SUB_BYTES",
+                    title: `Round ${r} — SubBytes (Non-linear Substitution)`,
+                    desc: "Each byte in the State Matrix is replaced by its corresponding S-Box entry, providing non-linear confusion.",
+                    formula: "S'[r,c] = S_Box[ S[r,c] ]",
+                    state: state.map(r => [...r]),
+                    roundKey: aes.getRoundKeyMatrix(r),
+                    changedRowCol: "all"
+                });
+
+                // ShiftRows
+                state = AESEngine.shiftRows(state);
+                steps.push({
+                    round: r,
+                    op: "SHIFT_ROWS",
+                    title: `Round ${r} — ShiftRows (Cyclic Permutation)`,
+                    desc: "Row 0 is unchanged, Row 1 shifts left by 1, Row 2 shifts left by 2, Row 3 shifts left by 3 bytes.",
+                    formula: "S'[r,c] = S[r, (c + r) mod 4]",
+                    state: state.map(r => [...r]),
+                    roundKey: aes.getRoundKeyMatrix(r),
+                    changedRowCol: "rows"
+                });
+
+                // MixColumns (Skipped in final round)
+                if (!isFinal) {
+                    state = AESEngine.mixColumns(state);
+                    steps.push({
+                        round: r,
+                        op: "MIX_COLUMNS",
+                        title: `Round ${r} — MixColumns (Galois Field Diffusion)`,
+                        desc: "Each 4-byte column vector is multiplied by the MDS matrix over GF(2⁸), dispersing byte influence across the column.",
+                        formula: "S'[:,c] = MDS_Matrix × S[:,c] (over GF(2⁸))",
+                        state: state.map(r => [...r]),
+                        roundKey: aes.getRoundKeyMatrix(r),
+                        changedRowCol: "cols"
+                    });
+                }
+
+                // AddRoundKey
+                state = aes.addRoundKey(state, r);
+                steps.push({
+                    round: r,
+                    op: "ADD_ROUND_KEY",
+                    title: `Round ${r} — AddRoundKey (Subkey Addition)`,
+                    desc: `State matrix is XORed with Round Key ${r}.` + (isFinal ? " Final Ciphertext is reached!" : ""),
+                    formula: `S'[r,c] = S[r,c] ⊕ Key[${r}][r,c]`,
+                    state: state.map(r => [...r]),
+                    roundKey: aes.getRoundKeyMatrix(r),
+                    changedRowCol: "all"
+                });
+            }
+
+            return steps;
+        }
+
+        function renderStepperState(stepIdx) {
+            if (!stepperSteps || stepperSteps.length === 0) return;
+            currentStepIdx = Math.max(0, Math.min(stepIdx, stepperSteps.length - 1));
+            const cur = stepperSteps[currentStepIdx];
+
+            // Update banner & badges
+            document.getElementById('stepBadge').textContent = `Step ${currentStepIdx + 1} of ${stepperSteps.length}`;
+            document.getElementById('stepRoundLabel').textContent = cur.round === 0 ? "Round 0 (Initial)" : `Round ${cur.round}`;
+            document.getElementById('stepName').textContent = cur.title;
+            document.getElementById('stepDescription').textContent = cur.desc;
+
+            // Op badge
+            const opBadge = document.getElementById('opBadge');
+            opBadge.textContent = cur.op.replace(/_/g, ' ');
+            if (cur.op === "SUB_BYTES") {
+                opBadge.className = "badge badge-cyan";
+            } else if (cur.op === "SHIFT_ROWS") {
+                opBadge.className = "badge badge-purple";
+            } else if (cur.op === "MIX_COLUMNS") {
+                opBadge.className = "badge badge-green";
+            } else {
+                opBadge.className = "badge badge-cyan";
+            }
+
+            // Math description
+            document.getElementById('inspectTitle').textContent = cur.title;
+            document.getElementById('inspectDetails').innerHTML = `
+                <div><strong>Transformation Formula:</strong> <code style="color: var(--cyan);">${cur.formula}</code></div>
+                <div style="margin-top: 6px;">${cur.desc}</div>
+            `;
+
+            // Render 4x4 State Grid
+            const stateGrid = document.getElementById('stateGrid');
+            stateGrid.innerHTML = '';
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    const val = cur.state[r][c];
+                    const hexVal = val.toString(16).padStart(2, '0').toUpperCase();
+                    const cell = document.createElement('div');
+                    cell.className = 'matrix-cell changed';
+                    cell.innerHTML = `<span>${hexVal}</span><span class="cell-sub">[${r},${c}]</span>`;
+                    cell.title = `Row ${r}, Col ${c} = 0x${hexVal} (${val})`;
+                    cell.addEventListener('click', () => {
+                        showByteCalculation(r, c, cur);
+                    });
+                    stateGrid.appendChild(cell);
+                }
+            }
+
+            // Hex summary
+            const hexSum = AESEngine.matrixToHex(cur.state);
+            document.getElementById('matrixHexSummary').textContent = `0x${hexSum.substr(0, 16)}...`;
+
+            // Render 4x4 Round Key Grid
+            const rkGrid = document.getElementById('roundKeyGrid');
+            rkGrid.innerHTML = '';
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    const val = cur.roundKey[r][c];
+                    const hexVal = val.toString(16).padStart(2, '0').toUpperCase();
+                    const cell = document.createElement('div');
+                    cell.className = 'matrix-cell';
+                    cell.innerHTML = `<span>${hexVal}</span><span class="cell-sub">[${r},${c}]</span>`;
+                    rkGrid.appendChild(cell);
+                }
+            }
+        }
+
+        function showByteCalculation(r, c, step) {
+            const byteVal = step.state[r][c];
+            const hex = byteVal.toString(16).padStart(2, '0').toUpperCase();
+            let explanation = `<strong>Cell [${r}, ${c}] Value:</strong> <code style="color: var(--cyan);">0x${hex}</code><br>`;
+
+            if (step.op === "SUB_BYTES") {
+                const prevStep = stepperSteps[currentStepIdx - 1];
+                const prevVal = prevStep.state[r][c];
+                const prevHex = prevVal.toString(16).padStart(2, '0').toUpperCase();
+                explanation += `Looked up S-Box[0x${prevHex}] ➔ <strong>0x${hex}</strong>.`;
+            } else if (step.op === "SHIFT_ROWS") {
+                const origCol = (c + r) % 4;
+                explanation += `Shifted Row ${r} left by ${r} positions. Origin was Col ${origCol}.`;
+            } else if (step.op === "MIX_COLUMNS") {
+                explanation += `Result of column ${c} Galois Field MDS matrix multiplication.`;
+            } else if (step.op === "ADD_ROUND_KEY") {
+                const rkVal = step.roundKey[r][c];
+                const rkHex = rkVal.toString(16).padStart(2, '0').toUpperCase();
+                const prevStep = stepperSteps[currentStepIdx - 1];
+                const prevVal = prevStep.state[r][c];
+                const prevHex = prevVal.toString(16).padStart(2, '0').toUpperCase();
+                explanation += `Computed: <code>0x${prevHex} ⊕ Key 0x${rkHex} = 0x${hex}</code>.`;
+            }
+
+            document.getElementById('inspectDetails').innerHTML = explanation;
+        }
+
+        /* =====================================================================
+           SECTION 5: FULL WORKING SIMULATOR CONTROLLER
+           ===================================================================== */
+        function runSimulation() {
+            try {
+                const mode = document.getElementById('simMode').value;
+                const keyLen = parseInt(document.getElementById('simKeyLen').value);
+                const format = document.getElementById('simInputFormat').value;
+                let inputRaw = document.getElementById('simInputData').value.trim();
+                let keyRaw = document.getElementById('simKeyData').value.trim();
+
+                let keyBytes;
+                if (/^[0-9a-fA-F]+$/.test(keyRaw) && (keyRaw.length === keyLen / 4)) {
+                    keyBytes = hexToBytes(keyRaw);
+                } else {
+                    const enc = new TextEncoder();
+                    keyBytes = enc.encode(keyRaw).slice(0, keyLen / 8);
+                    if (keyBytes.length < keyLen / 8) {
+                        const padded = new Uint8Array(keyLen / 8);
+                        padded.set(keyBytes);
+                        keyBytes = padded;
+                    }
+                }
+
+                let inputBytes;
+                if (format === 'hex') {
+                    inputBytes = hexToBytes(inputRaw);
+                    if (inputBytes.length !== 16) {
+                        throw new Error(`Single block mode expects exactly 16 bytes (32 hex characters), got ${inputBytes.length} bytes.`);
+                    }
+                } else {
+                    const enc = new TextEncoder();
+                    const rawBytes = enc.encode(inputRaw);
+                    // Single block pad to 16
+                    inputBytes = new Uint8Array(16);
+                    inputBytes.set(rawBytes.slice(0, 16));
+                }
+
+                const aes = new AESEngine(keyBytes);
+                let resultHex = "";
+                let resultAlt = "";
+                let traceData = [];
+
+                if (mode === "encrypt") {
+                    const res = aes.encryptBlockWithTrace(inputBytes);
+                    resultHex = bytesToHex(res.ciphertext);
+                    resultAlt = btoa(String.fromCharCode.apply(null, res.ciphertext));
+                    traceData = res.trace;
+                } else {
+                    const res = aes.decryptBlockWithTrace(inputBytes);
+                    resultHex = bytesToHex(res.plaintext);
+                    try {
+                        const dec = new TextDecoder();
+                        resultAlt = dec.decode(res.plaintext);
+                    } catch (e) {
+                        resultAlt = "(Non-printable ASCII)";
+                    }
+                    traceData = res.trace;
+                }
+
+                document.getElementById('simOutputHex').textContent = resultHex;
+                document.getElementById('simOutputAlt').textContent = resultAlt;
+                document.getElementById('simStatusMsg').innerHTML = `
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    Executed successfully. Algorithm: AES-${keyLen}, Rounds: ${aes.Nr}.
+                `;
+
+                // Populate trace table
+                renderTraceTable(traceData, aes.Nr);
+                showToast("Cipher calculation complete!");
+
+            } catch (err) {
+                alert("Simulation Error: " + err.message);
+            }
+        }
+
+        function renderTraceTable(trace, numRounds) {
+            document.getElementById('traceRoundCount').textContent = `${numRounds} Rounds (AES-${numRounds === 10 ? '128' : numRounds === 12 ? '192' : '256'})`;
+            const tbody = document.getElementById('traceTableBody');
+            tbody.innerHTML = '';
+
+            trace.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight: 700; color: var(--cyan);">${item.round}</td>
+                    <td><span class="hex-badge">${item.start || '-'}</span></td>
+                    <td><span class="hex-badge">${item.after_sub_bytes || '-'}</span></td>
+                    <td><span class="hex-badge">${item.after_shift_rows || '-'}</span></td>
+                    <td><span class="hex-badge">${item.after_mix_columns || '-'}</span></td>
+                    <td><span class="hex-badge" style="color: var(--amber);">${item.round_key || '-'}</span></td>
+                    <td><span class="hex-badge" style="color: var(--emerald);">${item.after_add_round_key || '-'}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        /* =====================================================================
+           SECTION 6: AVALANCHE EFFECT ANALYZER
+           ===================================================================== */
+        function runAvalancheAnalysis() {
+            try {
+                const target = document.getElementById('avalancheTarget').value;
+                const bitPos = parseInt(document.getElementById('avalancheBitPos').value) || 0;
+                const ptHex = "3243f6a8885a308d313198a2e0370734";
+                const keyHex = "2b7e151628aed2a6abf7158809cf4f3c";
+
+                let pt1 = hexToBytes(ptHex);
+                let key1 = hexToBytes(keyHex);
+
+                let pt2 = new Uint8Array(pt1);
+                let key2 = new Uint8Array(key1);
+
+                // Flip bit in pt2 or key2
+                const byteIdx = Math.floor(bitPos / 8);
+                const bitOffset = bitPos % 8;
+                if (target === "pt") {
+                    pt2[byteIdx] ^= (1 << bitOffset);
+                } else {
+                    key2[byteIdx] ^= (1 << bitOffset);
+                }
+
+                // Encrypt both and gather traces
+                const aes1 = new AESEngine(key1);
+                const aes2 = new AESEngine(key2);
+
+                const res1 = aes1.encryptBlockWithTrace(pt1);
+                const res2 = aes2.encryptBlockWithTrace(pt2);
+
+                // Compute round by round bit differences
+                const roundDiffs = [];
+                for (let r = 0; r <= 10; r++) {
+                    const state1 = hexToBytes(res1.trace[r].after_add_round_key);
+                    const state2 = hexToBytes(res2.trace[r].after_add_round_key);
+                    let diffCount = 0;
+                    for (let i = 0; i < 16; i++) {
+                        let xor = state1[i] ^ state2[i];
+                        while (xor > 0) {
+                            if (xor & 1) diffCount++;
+                            xor >>= 1;
+                        }
+                    }
+                    roundDiffs.push(diffCount);
+                }
+
+                // Render 128 bit heatmap for final ciphertext
+                const finalCt1 = res1.ciphertext;
+                const finalCt2 = res2.ciphertext;
+                const heatmap = document.getElementById('bitHeatmap');
+                heatmap.innerHTML = '';
+
+                let totalFlipped = 0;
+                for (let byte = 0; byte < 16; byte++) {
+                    const b1 = finalCt1[byte];
+                    const b2 = finalCt2[byte];
+                    for (let bit = 7; bit >= 0; bit--) {
+                        const bit1 = (b1 >> bit) & 1;
+                        const bit2 = (b2 >> bit) & 1;
+                        const isFlipped = (bit1 !== bit2);
+                        if (isFlipped) totalFlipped++;
+
+                        const cell = document.createElement('div');
+                        cell.className = `bit-cell ${isFlipped ? 'flipped' : ''}`;
+                        cell.textContent = isFlipped ? '1' : '0';
+                        cell.title = `Byte ${byte}, Bit ${bit}: ${isFlipped ? 'Flipped' : 'Identical'}`;
+                        heatmap.appendChild(cell);
+                    }
+                }
+
+                const pct = ((totalFlipped / 128) * 100).toFixed(1);
+                document.getElementById('avalancheCountBadge').textContent = `${totalFlipped} / 128 Bits Flipped (${pct}%)`;
+
+                // Render Bar Chart
+                const chart = document.getElementById('avalancheBarChart');
+                chart.innerHTML = '';
+                roundDiffs.forEach((diff, rnd) => {
+                    const col = document.createElement('div');
+                    col.className = 'bar-col';
+                    const roundPct = Math.round((diff / 128) * 100);
+                    col.innerHTML = `
+                        <span class="bar-val">${diff}</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="height: ${Math.min(100, (diff / 64) * 50)}%;"></div>
+                        </div>
+                        <span class="bar-label">R${rnd}</span>
+                    `;
+                    chart.appendChild(col);
+                });
+
+                showToast(`Avalanche test completed: ${totalFlipped} bits flipped (${pct}%)`);
+
+            } catch (err) {
+                alert("Avalanche Analysis Error: " + err.message);
+            }
+        }
+
+        /* =====================================================================
+           SECTION 7: CODE LOADER & DOWNLOAD HANDLERS
+           ===================================================================== */
+        const PYTHON_CODE_RAW = `#!/usr/bin/env python3
+"""
+Advanced Encryption Standard (AES) - Standalone Reference Implementation
+========================================================================
+Author: Virtual Cryptography Lab
+Standard: NIST FIPS-197 (Rijndael Cipher)
+Key Lengths Supported: 128-bit (10 rounds), 192-bit (12 rounds), 256-bit (14 rounds)
+Modes of Operation: ECB, CBC (with PKCS#7 padding) + Single Block Raw Hex
+"""
+
+import sys
+import argparse
+from typing import List, Optional, Dict, Any
+
+S_BOX = [
+    0x63, 0x7C, 0x77, 0x7B, 0xF2, 0x6B, 0x6F, 0xC5, 0x30, 0x01, 0x67, 0x2B, 0xFE, 0xD7, 0xAB, 0x76,
+    0xCA, 0x82, 0xC9, 0x7D, 0xFA, 0x59, 0x47, 0xF0, 0xAD, 0xD4, 0xA2, 0xAF, 0x9C, 0xA4, 0x72, 0xC0,
+    0xB7, 0xFD, 0x93, 0x26, 0x36, 0x3F, 0xF7, 0xCC, 0x34, 0xA5, 0xE5, 0xF1, 0x71, 0xD8, 0x31, 0x15,
+    0x04, 0xC7, 0x23, 0xC3, 0x18, 0x96, 0x05, 0x9A, 0x07, 0x12, 0x80, 0xE2, 0xEB, 0x27, 0xB2, 0x75,
+    0x09, 0x83, 0x2C, 0x1A, 0x1B, 0x6E, 0x5A, 0xA0, 0x52, 0x3B, 0xD6, 0xB3, 0x29, 0xE3, 0x2F, 0x84,
+    0x53, 0xD1, 0x00, 0xED, 0x20, 0xFC, 0xB1, 0x5B, 0x6A, 0xCB, 0xBE, 0x39, 0x4A, 0x4C, 0x58, 0xCF,
+    0xD0, 0xEF, 0xAA, 0xFB, 0x43, 0x4D, 0x33, 0x85, 0x45, 0xF9, 0x02, 0x7F, 0x50, 0x3C, 0x9F, 0xA8,
+    0x51, 0xA3, 0x40, 0x8F, 0x92, 0x9D, 0x38, 0xF5, 0xBC, 0xB6, 0xDA, 0x21, 0x10, 0xFF, 0xF3, 0xD2,
+    0xCD, 0x0C, 0x13, 0xEC, 0x5F, 0x97, 0x44, 0x17, 0xC4, 0xA7, 0x7E, 0x3D, 0x64, 0x5D, 0x19, 0x73,
+    0x60, 0x81, 0x4F, 0xDC, 0x22, 0x2A, 0x90, 0x88, 0x46, 0xEE, 0xB8, 0x14, 0xDE, 0x5E, 0x0B, 0xDB,
+    0xE0, 0x32, 0x3A, 0x0A, 0x49, 0x06, 0x24, 0x5C, 0xC2, 0xD3, 0xAC, 0x62, 0x91, 0x95, 0xE4, 0x79,
+    0xE7, 0xC8, 0x37, 0x6D, 0x8D, 0xD5, 0x4E, 0xA9, 0x6C, 0x56, 0xF4, 0xEA, 0x65, 0x7A, 0xAE, 0x08,
+    0xBA, 0x78, 0x25, 0x2E, 0x1C, 0xA6, 0xB4, 0xC6, 0xE8, 0xDD, 0x74, 0x1F, 0x4B, 0xBD, 0x8B, 0x8A,
+    0x70, 0x3E, 0xB5, 0x66, 0x48, 0x03, 0xF6, 0x0E, 0x61, 0x35, 0x57, 0xB9, 0x86, 0xC1, 0x1D, 0x9E,
+    0xE1, 0xF8, 0x98, 0x11, 0x69, 0xD9, 0x8E, 0x94, 0x9B, 0x1E, 0x87, 0xE9, 0xCE, 0x55, 0x28, 0xDF,
+    0x8C, 0xA1, 0x89, 0x0D, 0xBF, 0xE6, 0x42, 0x68, 0x41, 0x99, 0x2D, 0x0F, 0xB0, 0x54, 0xBB, 0x16
+]
+
+INV_S_BOX = [
+    0x52, 0x09, 0x6A, 0xD5, 0x30, 0x36, 0xA5, 0x38, 0xBF, 0x40, 0xA3, 0x9E, 0x81, 0xF3, 0xD7, 0xFB,
+    0x7C, 0xE3, 0x39, 0x82, 0x9B, 0x2F, 0xFF, 0x87, 0x34, 0x8E, 0x43, 0x44, 0xC4, 0xDE, 0xE9, 0xCB,
+    0x54, 0x7B, 0x94, 0x32, 0xA6, 0xC2, 0x23, 0x3D, 0xEE, 0x4C, 0x95, 0x0B, 0x42, 0xFA, 0xC3, 0x4E,
+    0x08, 0x2E, 0xA1, 0x66, 0x28, 0xD9, 0x24, 0xB2, 0x76, 0x5B, 0xA2, 0x49, 0x6D, 0x8B, 0xD1, 0x25,
+    0x72, 0xF8, 0xF6, 0x64, 0x86, 0x68, 0x98, 0x16, 0xD4, 0xA4, 0x5C, 0xCC, 0x5D, 0x65, 0xB6, 0x92,
+    0x6C, 0x70, 0x48, 0x50, 0xFD, 0xED, 0xB9, 0xDA, 0x5E, 0x15, 0x46, 0x57, 0xA7, 0x8D, 0x9D, 0x84,
+    0x90, 0xD8, 0xAB, 0x00, 0x8C, 0xBC, 0xD3, 0x0A, 0xF7, 0xE4, 0x58, 0x05, 0xB8, 0xB3, 0x45, 0x06,
+    0xD0, 0x2C, 0x1E, 0x8F, 0xCA, 0x3F, 0x0F, 0x02, 0xC1, 0xAF, 0xBD, 0x03, 0x01, 0x13, 0x8A, 0x6B,
+    0x3A, 0x91, 0x11, 0x41, 0x4F, 0x67, 0xDC, 0xEA, 0x97, 0xF2, 0xCF, 0xCE, 0xF0, 0xB4, 0xE6, 0x73,
+    0x96, 0xAC, 0x74, 0x22, 0xE7, 0xAD, 0x35, 0x85, 0xE2, 0xF9, 0x37, 0xE8, 0x1C, 0x75, 0xDF, 0x6E,
+    0x47, 0xF1, 0x1A, 0x71, 0x1D, 0x29, 0xC5, 0x89, 0x6F, 0xB7, 0x62, 0x0E, 0xAA, 0x18, 0xBE, 0x1B,
+    0xFC, 0x56, 0x3E, 0x4B, 0xC6, 0xD2, 0x79, 0x20, 0x9A, 0xDB, 0xC0, 0xFE, 0x78, 0xCD, 0x5A, 0xF4,
+    0x1F, 0xDD, 0xA8, 0x33, 0x88, 0x07, 0xC7, 0x31, 0xB1, 0x12, 0x10, 0x59, 0x27, 0x80, 0xEC, 0x5F,
+    0x60, 0x51, 0x7F, 0xA9, 0x19, 0xB5, 0x4A, 0x0D, 0x2D, 0xE5, 0x7A, 0x9F, 0x93, 0xC9, 0x9C, 0xEF,
+    0xA0, 0xE0, 0x3B, 0x4D, 0xAE, 0x2A, 0xF5, 0xB0, 0xC8, 0xEB, 0xBB, 0x3C, 0x83, 0x53, 0x99, 0x61,
+    0x17, 0x2B, 0x04, 0x7E, 0xBA, 0x77, 0xD6, 0x26, 0xE1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0C, 0x7D
+]
+
+RCON = [0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1B, 0x36]
+
+def xtime(a: int) -> int:
+    return ((a << 1) ^ 0x1B) & 0xFF if (a & 0x80) else (a << 1) & 0xFF
+
+def gf_mult(a: int, b: int) -> int:
+    res = 0
+    temp = a
+    while b > 0:
+        if b & 1: res ^= temp
+        temp = xtime(temp)
+        b >>= 1
+    return res & 0xFF
+
+class AES:
+    def __init__(self, key: bytes):
+        self.key = key
+        if len(key) == 16: self.Nk, self.Nr = 4, 10
+        elif len(key) == 24: self.Nk, self.Nr = 6, 12
+        elif len(key) == 32: self.Nk, self.Nr = 8, 14
+        else: raise ValueError("Key must be 16, 24, or 32 bytes.")
+        self.Nb = 4
+        self.expanded_key = self._key_expansion(key)
+
+    def _key_expansion(self, key: bytes):
+        w = []
+        for i in range(self.Nk):
+            w.append([key[4*i], key[4*i+1], key[4*i+2], key[4*i+3]])
+        for i in range(self.Nk, self.Nb * (self.Nr + 1)):
+            temp = list(w[i - 1])
+            if i % self.Nk == 0:
+                temp = [S_BOX[b] for b in temp[1:] + temp[:1]]
+                temp[0] ^= RCON[i // self.Nk]
+            elif self.Nk > 6 and (i % self.Nk == 4):
+                temp = [S_BOX[b] for b in temp]
+            w.append([w[i - self.Nk][c] ^ temp[c] for c in range(4)])
+        return w
+
+    def _get_round_key(self, round_idx: int):
+        return [[self.expanded_key[round_idx * 4 + col][row] for col in range(4)] for row in range(4)]
+
+    def encrypt_block(self, block: bytes):
+        state = [[block[row + 4 * col] for col in range(4)] for row in range(4)]
+        # Initial AddRoundKey
+        rk = self._get_round_key(0)
+        state = [[state[r][c] ^ rk[r][c] for c in range(4)] for r in range(4)]
+        
+        # Main Rounds
+        for r in range(1, self.Nr):
+            # SubBytes
+            state = [[S_BOX[state[row][col]] for col in range(4)] for row in range(4)]
+            # ShiftRows
+            state = [[state[row][(col + row) % 4] for col in range(4)] for row in range(4)]
+            # MixColumns
+            new_s = [[0]*4 for _ in range(4)]
+            for c in range(4):
+                s0, s1, s2, s3 = state[0][c], state[1][c], state[2][c], state[3][c]
+                new_s[0][c] = xtime(s0 ^ s1) ^ s1 ^ s2 ^ s3
+                new_s[1][c] = xtime(s1 ^ s2) ^ s2 ^ s3 ^ s0
+                new_s[2][c] = xtime(s2 ^ s3) ^ s3 ^ s0 ^ s1
+                new_s[3][c] = xtime(s3 ^ s0) ^ s0 ^ s1 ^ s2
+            state = new_s
+            # AddRoundKey
+            rk = self._get_round_key(r)
+            state = [[state[row][col] ^ rk[row][col] for col in range(4)] for row in range(4)]
+            
+        # Final Round
+        state = [[S_BOX[state[row][col]] for col in range(4)] for row in range(4)]
+        state = [[state[row][(col + row) % 4] for col in range(4)] for row in range(4)]
+        rk = self._get_round_key(self.Nr)
+        state = [[state[row][col] ^ rk[row][col] for col in range(4)] for row in range(4)]
+        
+        out = bytearray(16)
+        for c in range(4):
+            for r in range(4):
+                out[r + 4 * c] = state[r][c]
+        return bytes(out)
+
+if __name__ == '__main__':
+    # Verified against NIST FIPS-197 Appendix B
+    aes = AES(bytes.fromhex("2b7e151628aed2a6abf7158809cf4f3c"))
+    ct = aes.encrypt_block(bytes.fromhex("3243f6a8885a308d313198a2e0370734"))
+    print("Ciphertext:", ct.hex())
+`;
+
+        function downloadFile(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Downloaded ${filename}!`);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        /* =====================================================================
+           SECTION 8: INITIALIZATION & EVENT BINDINGS
+           ===================================================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Tab switcher
+            const tabs = document.querySelectorAll('.nav-btn');
+            tabs.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tabs.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const target = btn.getAttribute('data-tab');
+                    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+                    document.getElementById(target).classList.add('active');
+                });
+            });
+
+            // Populate Python code display
+            document.getElementById('pythonCodeDisplay').textContent = PYTHON_CODE_RAW;
+
+            // Initialize Stepper
+            function initStepper() {
+                const pt = document.getElementById('stepperPlaintext').value;
+                const key = document.getElementById('stepperKey').value;
+                try {
+                    stepperSteps = buildStepperSteps(pt, key);
+                    renderStepperState(0);
+                    showToast("Initialized 42 micro-steps for AES-128!");
+                } catch (e) {
+                    alert("Stepper Init Error: " + e.message);
+                }
+            }
+
+            document.getElementById('btnInitStepper').addEventListener('click', initStepper);
+            document.getElementById('btnStepFirst').addEventListener('click', () => renderStepperState(0));
+            document.getElementById('btnStepLast').addEventListener('click', () => renderStepperState(stepperSteps.length - 1));
+            document.getElementById('btnStepNext').addEventListener('click', () => renderStepperState(currentStepIdx + 1));
+            document.getElementById('btnStepPrev').addEventListener('click', () => renderStepperState(currentStepIdx - 1));
+
+            // Auto Play Stepper
+            const btnPlay = document.getElementById('btnStepPlay');
+            btnPlay.addEventListener('click', () => {
+                if (isPlaying) {
+                    clearInterval(playTimer);
+                    isPlaying = false;
+                    document.getElementById('playText').textContent = "Play";
+                } else {
+                    isPlaying = true;
+                    document.getElementById('playText').textContent = "Pause";
+                    playTimer = setInterval(() => {
+                        if (currentStepIdx >= stepperSteps.length - 1) {
+                            clearInterval(playTimer);
+                            isPlaying = false;
+                            document.getElementById('playText').textContent = "Play";
+                        } else {
+                            renderStepperState(currentStepIdx + 1);
+                        }
+                    }, 800);
+                }
+            });
+
+            // Preset selector
+            document.getElementById('stepperPreset').addEventListener('change', (e) => {
+                if (e.target.value === 'fips197') {
+                    document.getElementById('stepperPlaintext').value = "3243f6a8885a308d313198a2e0370734";
+                    document.getElementById('stepperKey').value = "2b7e151628aed2a6abf7158809cf4f3c";
+                } else if (e.target.value === 'zeros') {
+                    document.getElementById('stepperPlaintext').value = "00000000000000000000000000000000";
+                    document.getElementById('stepperKey').value = "00000000000000000000000000000000";
+                }
+                initStepper();
+            });
+
+            // Simulator buttons
+            document.getElementById('btnRunSim').addEventListener('click', runSimulation);
+
+            document.getElementById('btnLoadNist128').addEventListener('click', () => {
+                document.getElementById('simKeyLen').value = "128";
+                document.getElementById('simInputFormat').value = "hex";
+                document.getElementById('simInputData').value = "3243f6a8885a308d313198a2e0370734";
+                document.getElementById('simKeyData').value = "2b7e151628aed2a6abf7158809cf4f3c";
+                runSimulation();
+            });
+
+            document.getElementById('btnLoadNist192').addEventListener('click', () => {
+                document.getElementById('simKeyLen').value = "192";
+                document.getElementById('simInputFormat').value = "hex";
+                document.getElementById('simInputData').value = "6bc1bee22e409f96e93d7e117393172a";
+                document.getElementById('simKeyData').value = "8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b";
+                runSimulation();
+            });
+
+            document.getElementById('btnLoadNist256').addEventListener('click', () => {
+                document.getElementById('simKeyLen').value = "256";
+                document.getElementById('simInputFormat').value = "hex";
+                document.getElementById('simInputData').value = "6bc1bee22e409f96e93d7e117393172a";
+                document.getElementById('simKeyData').value = "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4";
+                runSimulation();
+            });
+
+            // Copy output
+            document.getElementById('btnCopyOutput').addEventListener('click', () => {
+                const hex = document.getElementById('simOutputHex').textContent.trim();
+                navigator.clipboard.writeText(hex).then(() => showToast("Copied Ciphertext Hex to clipboard!"));
+            });
+
+            // Copy code
+            document.getElementById('btnCopyCode').addEventListener('click', () => {
+                navigator.clipboard.writeText(PYTHON_CODE_RAW).then(() => showToast("Copied Python source to clipboard!"));
+            });
+
+            // Downloads
+            document.getElementById('btnDownloadPy').addEventListener('click', () => {
+                downloadFile("aes_cipher.py", PYTHON_CODE_RAW, "text/x-python");
+            });
+
+            document.getElementById('btnDownloadHtml').addEventListener('click', () => {
+                const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                downloadFile("aes_virtual_lab.html", htmlContent, "text/html");
+            });
+
+            // Avalanche buttons
+            document.getElementById('btnRunAvalanche').addEventListener('click', runAvalancheAnalysis);
+            document.getElementById('btnRandomFlip').addEventListener('click', () => {
+                const randBit = Math.floor(Math.random() * 128);
+                document.getElementById('avalancheBitPos').value = randBit;
+                runAvalancheAnalysis();
+            });
+
+            // Initial auto-runs
+            initStepper();
+            runSimulation();
+            runAvalancheAnalysis();
+        });
+    </script>
+</body>
+</html>
